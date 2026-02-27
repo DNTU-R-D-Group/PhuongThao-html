@@ -1,0 +1,132 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <iomanip>
+using namespace std;
+
+struct LienHe {
+    string ten;
+    string sdt;
+};
+void hienThiMenu() {
+    cout << "\n========== HE THONG QUAN LY DANH BA ==========\n";
+    cout << "1. Them lien he moi\n";
+    cout << "2. Hien thi danh sach lien he\n";
+    cout << "3. Tim kiem lien he (theo ten)\n";
+    cout << "4. Sap xep danh ba (theo ten A-Z)\n";
+    cout << "5. Xoa lien he\n";
+    cout << "0. Thoat chuong trinh\n";
+    cout << "==============================================\n";
+    cout << "Nhap lua chon cua ban (0-5): ";
+}
+
+void themLienHe(vector<LienHe>& danhBa) {
+    LienHe lhMoi;
+    cin.ignore();
+    cout << "Nhap ten lien he: ";
+    getline(cin, lhMoi.ten);
+    cout << "Nhap so dien thoai: ";
+    getline(cin, lhMoi.sdt);
+    
+    danhBa.push_back(lhMoi);
+    cout << "=> Da them lien he thanh cong!\n";
+}
+
+void hienThi(const vector<LienHe>& danhBa) {
+    if (danhBa.empty()) {
+        cout << "=> Danh ba hien dang trong!\n";
+        return;
+    }
+    
+    cout << "\n--- DANH SACH LIEN HE ---\n";
+    cout << left << setw(25) << "Ho va Ten" << "So dien thoai\n";
+    cout << "----------------------------------------\n";
+    // Thay the auto bang vong lap for co ban
+    for (size_t i = 0; i < danhBa.size(); ++i) {
+        cout << left << setw(25) << danhBa[i].ten << danhBa[i].sdt << "\n";
+    }
+}
+
+void timKiem(const vector<LienHe>& danhBa) {
+    if (danhBa.empty()) {
+        cout << "=> Danh ba trong, khong the tim kiem!\n";
+        return;
+    }
+
+    cin.ignore();
+    string tenCanTim;
+    cout << "Nhap ten lien he can tim: ";
+    getline(cin, tenCanTim);
+
+    bool timThay = false;
+    cout << "\n--- KET QUA TIM KIEM ---\n";
+    for (size_t i = 0; i < danhBa.size(); ++i) {
+        if (danhBa[i].ten.find(tenCanTim) != string::npos) {
+            cout << "Ten: " << danhBa[i].ten << " | SDT: " << danhBa[i].sdt << "\n";
+            timThay = true;
+        }
+    }
+    if (!timThay) {
+        cout << "=> Khong tim thay lien he nao ten '" << tenCanTim << "'.\n";
+    }
+}
+
+// Ham ho tro cho viec sap xep (Thay the cho lambda)
+bool soSanhTen(const LienHe& a, const LienHe& b) {
+    return a.ten < b.ten;
+}
+
+void sapXep(vector<LienHe>& danhBa) {
+    if (danhBa.empty()) {
+        cout << "=> Danh ba trong, khong co gi de sap xep!\n";
+        return;
+    }
+    
+    sort(danhBa.begin(), danhBa.end(), soSanhTen);
+    cout << "=> Da sap xep danh ba theo thu tu A-Z!\n";
+}
+
+void xoaLienHe(vector<LienHe>& danhBa) {
+    if (danhBa.empty()) {
+        cout << "=> Danh ba trong, khong the xoa!\n";
+        return;
+    }
+
+    cin.ignore();
+    string tenCanXoa;
+    cout << "Nhap chinh xac ten lien he can xoa: ";
+    getline(cin, tenCanXoa);
+
+    // Thay the auto bang khai bao iterator tuong minh
+    for (vector<LienHe>::iterator it = danhBa.begin(); it != danhBa.end(); ++it) {
+        if (it->ten == tenCanXoa) {
+            danhBa.erase(it);
+            cout << "=> Da xoa lien he '" << tenCanXoa << "' thanh cong!\n";
+            return; 
+        }
+    }
+    cout << "=> Khong tim thay lien he ten '" << tenCanXoa << "' de xoa.\n";
+}
+
+int main() {
+    vector<LienHe> danhBa; 
+    int luaChon;
+
+    do {
+        hienThiMenu();
+        cin >> luaChon;
+
+        switch (luaChon) {
+            case 1: themLienHe(danhBa); break;
+            case 2: hienThi(danhBa); break;
+            case 3: timKiem(danhBa); break;
+            case 4: sapXep(danhBa); break;
+            case 5: xoaLienHe(danhBa); break;
+            case 0: cout << "=> Dang thoat chuong trinh. Tam biet!\n"; break;
+            default: cout << "=> Lua chon khong hop le. Vui long chon lai!\n";
+        }
+    } while (luaChon != 0);
+
+    return 0;
+}
